@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export type SpanKind = 'agent' | 'tool' | 'llm' | 'mcp' | 'custom'
 
-const attrs = z.record(z.unknown()).optional()
+const attrs = z.record(z.string(), z.unknown()).optional()
 const ts = z.number().int().nonnegative()
 
 const SessionStartSchema = z.object({
