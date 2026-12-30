@@ -238,7 +238,16 @@ jobs:
           for ruleset in $SAST_RULESETS; do
             CONFIGS+=(--config "$ruleset")
           done
-          semgrep scan "${CONFIGS[@]}" --sarif --output sast-results.sarif . || true
+          # Findings exit 0, so any other exit means the scan is incomplete.
+          # semgrep can still leave a valid, empty report behind; drop it so the
+          # gate sees a missing scanner instead of a clean one.
+          rc=0
+          semgrep scan "${CONFIGS[@]}" --sarif --output sast-results.sarif . || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::semgrep exited $rc, so this scan does not count"
+            rm -f sast-results.sarif
+          fi
+          exit "$rc"
 
       - uses: github/codeql-action/upload-sarif@v4
         if: always()
